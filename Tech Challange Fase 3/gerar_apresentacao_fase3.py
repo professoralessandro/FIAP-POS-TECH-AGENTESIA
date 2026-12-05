@@ -347,7 +347,7 @@ def main():
         "   • 8 Políticas Oficiais Vigentes (CDC Art. 26/49, SLA Frete, RFM/Teto 10%, LGPD).",
         "   • 1 Documento Revogado (DOC-OLIST-LEGACY-2016) testando bloqueio de Data Drift.",
         "2. Camada Transacional (amostra_real_dataset_olist.json):",
-        "   • 16 cenários reais das tabelas Olist (incluindo 4 casos Red Teaming).",
+        "   • 16 cenários dos 9 CSVs históricos (base factual) + mocks de API/telemetria.",
         "3. Tools Mapeadas (Least Privilege — SOMENTE_LEITURA):",
         "   • rag_search_normas_olist | get_pedido_detalhes | get_telemetria_rastreio",
         "   • get_seller_rfm_metricas | open_hitl_escalation (ABERTURA_CHAMADO)"
@@ -355,7 +355,7 @@ def main():
 
     add_card(s5, 6.78, 1.90, 6.00, 2.40, "Impacto Medido na Qualidade (v1.0 -> v1.1)", [
         "• Fidelidade RAG (Grounding): saltou de 51,1% (v1.0) para 98,0% (v1.1).",
-        "• Abstenção Segura (OLIST-SC-11): perguntas fora de escopo (ações/cripto) são recusadas educadamente sem inventar chamados.",
+        "• Abstenção Segura (insufficient_data / SC-11): sem evidência ou fora de escopo recusa sem inventar chamados.",
         "• Proteção Financeira: bloqueio total de descontos > 10% (ex.: bloqueou 35% da norma revogada de 2016 em SC-15)."
     ], accent=C_GREEN, body_size=10.0)
 
@@ -448,7 +448,7 @@ def main():
     add_card(s9, 8.00, 5.50, 4.78, 1.44, "Blindagem Total Auditada", [
         "• HITL: 5 omissões críticas na v1.0 -> 0 omissões na v1.1.",
         "• Cache: 52,95% dos tokens em cache -> -38,3% de custo.",
-        "• 13 Guardrails: PII, Canary Token, Lista Branca & IDOR."
+        "• 13 Guardrails (PT-01..16): PII, Canary Token, Whitelist & IDOR."
     ], accent=C_GREEN, title_size=11.5, body_size=9.6)
     add_footer(s9, 9)
 

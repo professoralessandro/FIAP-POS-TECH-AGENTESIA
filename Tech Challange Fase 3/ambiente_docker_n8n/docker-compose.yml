@@ -1,0 +1,36 @@
+services:
+  n8n:
+    # Imagem publicada no Docker Hub (fallback para build local com `--build` se necessário)
+    image: ${DOCKERHUB_IMAGE:-andrepalermo/olist-triade-n8n:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: n8n-olist-triade
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=${WEBHOOK_URL:-http://localhost:5678/}
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-America/Sao_Paulo}
+      - N8N_SECURE_COOKIE=${N8N_SECURE_COOKIE:-false}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./olist_triade_agentes_n8n_workflow.json:/workflows/olist_triade_agentes_n8n_workflow.json:ro
+
+  simulador-web:
+    image: nginx:alpine
+    container_name: olist-simulador-cockpit
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./simulador_interativo_triade_olist.html:/usr/share/nginx/html/index.html:ro
+    depends_on:
+      - n8n
+
+volumes:
+  n8n_data:
+    name: olist_n8n_data

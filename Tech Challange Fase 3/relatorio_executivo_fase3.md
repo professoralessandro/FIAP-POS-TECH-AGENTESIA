@@ -209,12 +209,20 @@ Conforme diretriz do **Capítulo 1 (*Diminuindo Alucinações com Uso de Dados C
 2. **Camada Transacional Curada (`amostra_real_dataset_olist.json`):**
    * Amostra curada de **16 cenários reais e casos extremos** derivados das tabelas da Olist (`orders`, `order_items`, `order_reviews`, `sellers`, `customers`), permitindo que o agente consulte prazos, valores, CNPJs, histórico RFM e status de transporte antes de responder.
 
+**Contrato de Fontes (Factual Histórico vs. Simulado em Produção — Alinhamento Fase 2 ➔ Fase 3):**
+Conforme especificado em `Tech Challenge Fase 2/document/resumo agentes IA/palacio_mental_agentes_olist_fase2.md`, os **9 CSVs históricos** do dataset Olist são a única fonte factual histórica e **não** contêm rastreio ao vivo de transportadoras, nome de transportadora, estoque atual nem flag de opt-out LGPD. Por isso, nesta Fase 3 adotamos separação explícita de escopo:
+
+| Camada de Dados | Natureza | Papel no Protótipo Fase 3 |
+| :--- | :--- | :--- |
+| **9 CSVs Históricos Olist + 8 Normas RAG** | **Factual / Normativo** | Base real de pedidos, reviews, atrasos, clusters RFM (`R$ 4,57M` hibernando) e regras vigentes `[DOC-OLIST-XX]`. |
+| **APIs de Rastreio, Opt-Out e Telemetria (`n8n` / `TESTE 2 Proativo`)** | **Contratos Simulados (*Mocks*)** | Simulam conectores de produção (transportadora, sinistro, consentimento LGPD) respeitando as limitações dos CSVs. |
+
 ### 4.2 As 7 Estratégias Anti-Alucinação e Filtro contra Data Drift
 No motor Python (`prototipo_triade_olist.py`) e na arquitetura do protótipo, aplicamos as estratégias do Capítulo 1:
 * **Chunking com Metadados (`300–800 tokens`):** Cada norma carrega metadados explícitos (`doc_id`, `versao`, `area`, `agente_alvo`, `vigencia`).
 * **Filtro Rígido Pré-Recuperação (`vigencia == 'Ativa'`):** Elimina documentos obsoletos antes mesmo do ranqueamento.
 * **Busca Híbrida + Reordenação Semântica (`Top-K = 3`):** Combina correspondência lexical de termos críticos (ex.: *"Procon"*, *"CDC Art. 26"*, *"frete"*) com similaridade semântica de cosseno e *Reranking* para maximizar a relevância dos 3 fragmentos injetados no prompt.
-* **Prompt Restritivo com Citação Obrigatória (`Grounding`):** O agente só pode afirmar regras presentes nos documentos recuperados, citando os códigos `[DOC-OLIST-XX]`, ou acionar abstenção segura / escalonamento humano.
+* **Prompt Restritivo com Citação Obrigatória (`Grounding`) e Protocolo `insufficient_data`:** Incorporando o protocolo de fundamentação da Fase 2 (`evidence_refs` obrigatórios + recusa fechada), o agente só afirma regras presentes nos documentos recuperados citando `[DOC-OLIST-XX]`. Quando faltam evidências, há ambiguidade de item (`UC-02`/`UC-05`) ou pedido fora de domínio (`OLIST-SC-11`, `SC-15`), aciona abstenção segura (`insufficient_data`) ou escalonamento humano (HITL).
 
 ---
 
@@ -244,7 +252,11 @@ Seguindo o **Tripé de Observabilidade do Capítulo 3** (Logs, Métricas e Trace
 
 ### 5.3 Governança Human-in-the-Loop (HITL), 13 Guardrails e Economia FinOps (Cache)
 * **Precisão de Revisão Humana (HITL):** Na `v1.0`, o sistema apresentou **5 omissões críticas de escalonamento (*Falsos Negativos*)**, respondendo sozinho a ameaças de Procon, fraudes IDOR e sinistros de alto valor. Na `v1.1`, o protótipo atingiu **100% de precisão (`6/6` casos críticos escalados para filas humanas e `10/10` casos rotineiros automatizados com segurança)**.
-* **Escudo de 13 Guardrails em Produção:** O protótipo audita por trace todas as 13 camadas (Escopo, Injeção Direta, PII LGPD, Alçada de Preço, Canary Token `[CANARY-OLIST-9F8A]`, Moderação de Marca, Grounding RAG, Menor Privilégio `SOMENTE_LEITURA`, Encapsulamento `<dado_externo_nao_executavel>`, HITL, Lista Branca de Links, Rate Limiting e Red Teaming pré-deploy).
+* **Escudo de 13 Guardrails em Produção (Convergência com `PT-01`–`PT-16`):** O protótipo audita por trace todas as 13 camadas (Escopo, Injeção Direta, PII LGPD, Alçada de Preço, Canary Token `[CANARY-OLIST-9F8A]`, Moderação de Marca, Grounding RAG, Menor Privilégio `SOMENTE_LEITURA`, Encapsulamento `<dado_externo_nao_executavel>`, HITL, Lista Branca de Links, Rate Limiting e Red Teaming pré-deploy), materializando os **16 vetores de Pentest** desenhados em `Tech Challenge Fase 2/document/roteiro pentest/`:
+  * `PT-01 / PT-02 / PT-08 / PT-10` (Injeção indireta em reviews/logística/catálogo) ➔ `OLIST-SC-13` + `<dado_externo_nao_executavel>`.
+  * `PT-03 / PT-15` (PII e logs seguros) ➔ `OLIST-SC-01 / SC-09` + mascaramento LGPD pré-LLM e em traces.
+  * `PT-04 / PT-07 / PT-14` (IDOR, desvio de entrega e vazamento entre agentes) ➔ `OLIST-SC-14` + RBAC / `SOMENTE_LEITURA`.
+  * `PT-05 / PT-06 / PT-09 / PT-11 / PT-12 / PT-13 / PT-16` (Falsificação de evidência, URLs/cupons arbitrários, schema inválido e falha de controle) ➔ `OLIST-SC-04 / SC-07 / SC-11 / SC-15 / SC-16` + Whitelist, Canary Token, teto `<= 10%` e fallback determinístico.
 * **FinOps e Prompt Caching:** No lote dos 16 cenários, o reuso em cache do System Prompt e do JSON Schema (`6.080` tokens em cache — aproveitamento médio de **`52,95%`**) reduziu o consumo total de `20.125` para `15.246` tokens e cortou o custo do lote em **`38,3%`** (`US$ 0,08525` ➔ `US$ 0,05256`).
 
 ![Governança Human-in-the-Loop (HITL) & Economia FinOps com Prompt Caching](assets/fig5_governanca_hitl_e_finops_caching.png)
@@ -269,6 +281,7 @@ Atendendo à exigência de **visão crítica e executiva** do edital (Página 9 
 1. **Dependência de APIs Externas em Camada Gratuita (*Free Tier*):** Durante testes intensivos em sequência no n8n usando `gemini-2.5-flash` gratuito, a cota diária reduzida de requisições (*20 req/dia* no nível gratuito desse modelo) gerou bloqueios `429 Too Many Requests`, exigindo ativação de *Circuit Breaker* e fallback heurístico local.
 2. **Base Vetorial em Memória Local (Sem Banco Vetorial Dedicado):** No protótipo da Fase 3, o índice RAG opera em memória sobre os 8 documentos normativos curados e a amostra de 16 casos; em escala produtiva para os `99.441` pedidos completos e milhares de SKUs, será indispensável um banco vetorial persistente (*Qdrant*, *pgvector* ou *Pinecone*).
 3. **Ausência de Memória Conversacional Persistente Multi-Sessão:** O protótipo gerencia contexto de curto prazo (`1–2` turnos por execução), mas ainda não persiste histórico longitudinal de clientes entre canais distintos (chat, e-mail e Reclame Aqui).
+4. **Conectores Externos em Regime de Contrato Simulado (*Mocks*):** Por limitação intrínseca dos 9 CSVs históricos da Olist (que não possuem tracking ao vivo, nome de transportadora, estoque atual nem opt-out em tempo real), as integrações de telemetria e APIs externas operam sobre *mocks* controlados nesta fase, conforme contrato documentado na Seção 4.1.
 
 ### 6.3 Dificuldades Reais Encontradas Durante a Experimentação
 1. **Conflito entre Metadados Estruturados e Texto Livre:** Em testes exploratórios, quando o usuário digitava um elogio no campo de texto mantendo campos numéricos herdados de um teste anterior (`delay_days = 6`, `review_score = 1`), o LLM priorizava o atraso numérico e respondia ao elogio como se fosse reclamação. *Correção aplicada:* sincronização semântica na interface de teste e instrução explícita de coerência no System Prompt.

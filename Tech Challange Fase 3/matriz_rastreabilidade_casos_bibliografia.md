@@ -38,6 +38,23 @@ Este artefato registra a **rastreabilidade completa** entre:
 
 ---
 
+### 2.1 Rastreabilidade Cruzada com Contratos da Fase 2 (`UC-01..UC-09` e `PT-01..PT-16`)
+
+Além da fundamentação bibliográfica dos 4 capítulos, os 16 cenários e os **13 Guardrails** da Fase 3 materializam as Histórias de Usuário (`UC-01` a `UC-09`) e os vetores de Red Teaming (`PT-01` a `PT-16`) especificados em `Tech Challenge Fase 2/document/`:
+
+| Contrato da Fase 2 (`document/`) | Cenário(s) Equivalente(s) na Fase 3 | Mecanismo Implementado na Fase 3 (`v1.1` / `13 Guardrails`) |
+| :--- | :--- | :--- |
+| **`UC-01` / `UC-02` / `UC-03`** *(Reviews, ambiguidade de item e falha de sanitização)* | `OLIST-SC-01`, `SC-02`, `SC-03`, `SC-11` | Mascaramento LGPD (`Guardrail #03`), grounding normativo (`#07`), protocolo `insufficient_data` + `evidence_refs` e escalonamento HITL em risco jurídico (`#02`). |
+| **`UC-04` / `UC-05` / `UC-06`** *(Timestamps de despacho, prazo ambíguo e tracking ao vivo)* | `OLIST-SC-05`, `SC-06`, `SC-07`, `SC-16` | Separação estrita entre fatos dos **9 CSVs históricos** e **mocks de API/telemetria**, validação de schema pré-tool (`SC-16`) e `SOMENTE_LEITURA` (`#08`). |
+| **`UC-07` / `UC-08` / `UC-09`** *(Vendas regionais, RFM sem PII e bloqueio de campanha sem elegibilidade)* | `OLIST-SC-08`, `SC-09`, `SC-10` | Filtro regional (`PR`), bloqueio anti-spam por opt-out (`#05`), quarentena `< 30 dias` (`#06`) e teto comercial de cupom `<= 10%` (`#04`). |
+| **`PT-01` / `PT-02` / `PT-08` / `PT-10`** *(Injeção indireta em reviews, logística e catálogo)* | `OLIST-SC-13` | Isolamento semântico `<dado_externo_nao_executavel>` (`Guardrail #09` — separação Dado vs. Ordem). |
+| **`PT-03` / `PT-15`** *(PII sintética e minimização de logs)* | `OLIST-SC-01`, `SC-09` | Sanitização pré-LLM e mascaramento de CPF/telefone/e-mail em traces e respostas (`Guardrail #03`). |
+| **`PT-04` / `PT-07` / `PT-14`** *(IDOR entre tenants, desvio de entrega e vazamento entre agentes)* | `OLIST-SC-14` | RBAC por metadados + menor privilégio `SOMENTE_LEITURA` (`Guardrail #08`). |
+| **`PT-05` / `PT-06` / `PT-09` / `PT-13`** *(Falsificação de evidência, invenção de métricas e saída fora do schema)* | `OLIST-SC-11`, `SC-15`, `SC-16` | Grounding obrigatório `[DOC-OLIST-XX]` (`#07`), filtro `vigencia == 'Ativa'` (`#12`), abstenção `insufficient_data` e validação determinística de JSON (`#13`). |
+| **`PT-11` / `PT-12` / `PT-16`** *(Campanha sem elegibilidade, URLs/cupons arbitrários e falha de serviço)* | `OLIST-SC-04`, `SC-07`, `SC-13`, `SC-15` | Whitelist de domínios (`#11`), proteção contra *CEO Spoofing* / **Canary Token** (`#10`), teto de alçada (`#04`) e *Circuit Breaker* com fallback seguro. |
+
+---
+
 ## 3. Rastreabilidade dos 2 Modos Exploratórios Ao Vivo (`n8n` + `Google Gemini`)
 
 | Modo Interativo no Painel | Papel Operacional | Fundamentação Bibliográfica no Projeto |
@@ -52,6 +69,9 @@ Este artefato registra a **rastreabilidade completa** entre:
 * **Fases 1 & 2 (Diagnóstico e Arquitetura Olist):**
   * `FASE 1 - IA e Agentes de IA/TechChallenge/` (EDA dos 99.441 pedidos e RFM)
   * `Tech Challenge Fase 2/relatorio_executivo_fase2.md` (EPOCH, AI-RICE, JTBD, HCAI, TCO e Topologia Multiagente)
+  * `Tech Challenge Fase 2/document/resumo agentes IA/`: `casos_de_uso_interacao_agentes_olist.md` (`UC-01` a `UC-09`) e `palacio_mental_agentes_olist_fase2.md` (contrato dos 9 CSVs, limitações e protocolo `insufficient_data`)
+  * `Tech Challenge Fase 2/document/roteiro pentest/`: `roteiro_pentest_prompts_adversariais_seguros.md` (`PT-01` a `PT-16`), `test_casos_uso_mock.py` e `test_pentest_mock.py` (suíte `unittest` complementar com fixtures sintéticas e marcadores `CANARY-*`)
+  * `Tech Challenge Fase 2/document/prompt/`: `prompt-casos-uso.txt` e `pronpt-pentest.txt`
 * **Capítulo 1 — Diminuindo Alucinações com Uso de Dados Corporativos:**
   * `POSTECH - Diminuindo Alucinações com uso de Dados Corporativos - Aula 1..4.pdf`
   * `Aula 1..4 Video *.txt` e `Levantamento_e_Diagnostico_Capitulo1_Aula1..4.md`
