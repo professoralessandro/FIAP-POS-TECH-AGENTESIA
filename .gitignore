@@ -33,3 +33,10 @@ desktop.ini
 
 # Scripts utilitarios locais de geracao da Fase 2
 Tech Challenge Fase 2/*.py
+
+# Testes E2E Playwright (ignora sessao local e arquivos temporarios, mantendo os .mp4 finais versionados)
+**/.n8n_auth_state.json
+**/testes_e2e_playwright/videos/*.webm
+**/testes_e2e_playwright/videos/*.mp3
+**/testes_e2e_playwright/videos/_tmp_*/
+*.webm
