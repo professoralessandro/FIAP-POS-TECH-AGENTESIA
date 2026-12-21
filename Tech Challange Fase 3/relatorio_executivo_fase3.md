@@ -12,11 +12,15 @@
 * **Michel Lages Balbuena** — RM 375667
 
 **Links Executivos de Entrega (Fase 3):**
-* 🎥 **Vídeo Executivo (Pitch e Demonstração ao Vivo — até 5 min):** `[LINK_VIDEO_FASE3_A_INSERIR_APOS_GRAVACAO]` *(a ser atualizado após gravação e publicação)*
-* 📊 **Apresentação Executiva de Apoio (Pitch Deck):** `Apresentacao_Executiva_TechChallenge_3.pptx`
-* ⚙️ **Workflow Funcional Exportável (n8n):** `olist_triade_agentes_n8n_workflow.json`
-* 🖥️ **Cockpit Interativo de Simulação & Telemetria:** `simulador_interativo_triade_olist.html`
-* 📁 **Base de Conhecimento, Evals e Gráficos:** `base_conhecimento_olist/`, `avaliacao_prototipo/`, `observabilidade_rca/` e `assets/`
+* 🎥 **Vídeo Executivo (Pitch):** [Video da Apresentação Executiva - Tech Challenge 3.mp4](https://github.com/professoralessandro/FIAP-POS-TECH-AGENTESIA/blob/master/Tech%20Challange%20Fase%203/Video%20da%20Apresenta%C3%A7%C3%A3o%20Executiva%20-%20Tech%20Challenge%203.mp4)
+* 🎬 **Vídeos de demonstração do funcionamento ao vivo mencionados no vídeo executivo acima:**
+* ↳ **Video Auxiliar Demo ao vivo 01:** [01_auditoria_v1_vs_v11_e_benchmark.mp4](https://github.com/professoralessandro/FIAP-POS-TECH-AGENTESIA/blob/master/Tech%20Challange%20Fase%203/testes_e2e_playwright/videos/01_auditoria_v1_vs_v11_e_benchmark.mp4)
+* ↳ **Video Auxiliar Demo ao vivo 02:** [02_teste1_reativo_gemini_ao_vivo.mp4](https://github.com/professoralessandro/FIAP-POS-TECH-AGENTESIA/blob/master/Tech%20Challange%20Fase%203/testes_e2e_playwright/videos/02_teste1_reativo_gemini_ao_vivo.mp4)
+* ↳ **Video Auxiliar Demo ao vivo 03:** [03_teste2_proativo_telemetria_ao_vivo.mp4](https://github.com/professoralessandro/FIAP-POS-TECH-AGENTESIA/blob/master/Tech%20Challange%20Fase%203/testes_e2e_playwright/videos/03_teste2_proativo_telemetria_ao_vivo.mp4)
+* 📊 **Apresentação Executiva de Apoio (Pitch Deck):** [Apresentacao_Executiva_TechChallenge_3.pptx](https://github.com/professoralessandro/FIAP-POS-TECH-AGENTESIA/blob/master/Tech%20Challange%20Fase%203/Apresentacao_Executiva_TechChallenge_3.pptx)
+* ⚙️ **Workflow Funcional Exportável (n8n):** [olist_triade_agentes_n8n_workflow.json](https://github.com/professoralessandro/FIAP-POS-TECH-AGENTESIA/blob/master/Tech%20Challange%20Fase%203/olist_triade_agentes_n8n_workflow.json)
+* 🖥️ **Cockpit Interativo de Simulação & Telemetria:** [simulador_interativo_triade_olist.html](https://github.com/professoralessandro/FIAP-POS-TECH-AGENTESIA/blob/master/Tech%20Challange%20Fase%203/simulador_interativo_triade_olist.html)
+* 📁 **Base de Conhecimento, Evals e Gráficos:** [base_conhecimento_olist/](https://github.com/professoralessandro/FIAP-POS-TECH-AGENTESIA/tree/master/Tech%20Challange%20Fase%203/base_conhecimento_olist) | [avaliacao_prototipo/](https://github.com/professoralessandro/FIAP-POS-TECH-AGENTESIA/tree/master/Tech%20Challange%20Fase%203/avaliacao_prototipo) | [observabilidade_rca/](https://github.com/professoralessandro/FIAP-POS-TECH-AGENTESIA/tree/master/Tech%20Challange%20Fase%203/observabilidade_rca) | [assets/](https://github.com/professoralessandro/FIAP-POS-TECH-AGENTESIA/tree/master/Tech%20Challange%20Fase%203/assets)
 
 ---
 
